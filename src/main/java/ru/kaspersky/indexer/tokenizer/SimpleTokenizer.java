@@ -1,13 +1,17 @@
-package ru.kaspersky.tokenizer;
+package ru.kaspersky.indexer.tokenizer;
 
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 /**
- * Splits by any non-alphanumeric character
+ * Простая реализация токенизатора на основе регулярного выражения.
+ *
+ * Разделяет текст по любым неалфавитно-цифровым символам
+ * и приводит токены к нижнему регистру.
  */
 public class SimpleTokenizer implements Tokenizer {
 
+    // Регулярное выражение для разделения по любым неалфавитно-цифровым символам
     private static final Pattern SPLIT_PATTERN =
             Pattern.compile("[^a-zA-Z0-9]+");
 

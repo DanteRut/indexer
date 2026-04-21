@@ -1,4 +1,4 @@
-package ru.kaspersky.tokenizer;
+package ru.kaspersky.indexer.tokenizer;
 
 import org.junit.jupiter.api.Test;
 
