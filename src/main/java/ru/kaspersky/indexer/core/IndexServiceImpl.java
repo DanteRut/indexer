@@ -18,11 +18,22 @@ public class IndexServiceImpl implements IndexService {
 
     private static final Logger logger = LoggerFactory.getLogger(IndexServiceImpl.class);
 
+    private DirectoryWatcher watcher;
+    private Thread watcherThread;
     private final InvertedIndex index = new InvertedIndex();
     private final FileIndexer fileIndexer = new FileIndexer(new SimpleTokenizer());
 
-    // Виртуальные потоки более легковесные и подходят
+    // Виртуальные потоки более легковесные и подходят для IO стримов
     private final ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor();
+
+    public IndexServiceImpl() {
+        try {
+            watcher = new DirectoryWatcher(this);
+            watcherThread = Thread.ofVirtual().start(watcher);
+        } catch (IOException e) {
+            throw new RuntimeException("Не удалось запустить watcher", e);
+        }
+    }
 
     @Override
     public void addPath(Path path) {
@@ -56,6 +67,10 @@ public class IndexServiceImpl implements IndexService {
         });
     }
 
+    void removeFileFromIndex(Path file) {
+        index.removeFile(file);
+    }
+
     @Override
     public Set<Path> search(String word) {
         return index.search(word);
@@ -64,6 +79,7 @@ public class IndexServiceImpl implements IndexService {
     @Override
     public void shutdown() {
         executor.shutdown();
+        watcher.stop();
         logger.info("Сервис индексации остановлен");
     }
 }
