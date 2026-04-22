@@ -13,7 +13,7 @@ public interface IndexService {
      *
      * @param path путь к файлу или каталогу
      */
-    void addPath(Path path);
+    boolean addPath(Path path);
 
     /**
      * Ищет файлы, содержащие заданное слово.
